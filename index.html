@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official AI Pro</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg-dark: #090810;
+      --card-bg: #161426;
+      --accent: #6360ff;
+      --text-main: #ffffff;
+      --text-dim: #9d9bb8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', 'Inter', sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; justify-content: center; overflow: hidden; }
+    .app-container {
+      width: 100%; max-width: 480px; height: 100%; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 10%, #262161 0%, var(--bg-dark) 50%);
+    }
+    .screen { display: none; flex-direction: column; height: 100%; padding: 18px; }
+    .screen.active { display: flex; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .brand { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 6px; }
+    .pill-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
+    }
+    .onboarding-content { margin-top: auto; text-align: center; padding-bottom: 24px; }
+    .onboarding-content h1 { font-size: 28px; margin-bottom: 12px; line-height: 1.3; }
+    .onboarding-content p { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+    .primary-btn {
+      width: 100%; padding: 15px; border-radius: 16px; border: none; background: #fff;
+      color: #090810; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .hero-title { font-size: 26px; font-weight: 700; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow-y: auto; }
+    .card {
+      background: linear-gradient(145deg, #282463, #151324); padding: 16px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;
+    }
+    .card.dev-card { background: linear-gradient(145deg, #4b2463, #1a1226); border-color: #9d5cff55; grid-column: span 2; min-height: 100px; }
+    .card-icon { font-size: 22px; margin-bottom: 10px; }
+    .card h3 { font-size: 15px; margin-bottom: 4px; }
+    .card p { font-size: 12px; color: var(--text-dim); }
+    .chat-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
+    .empty-state { margin: auto; text-align: center; padding: 20px; }
+    .orb {
+      width: 100px; height: 100px; margin: 0 auto 20px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #a29fff, #3b369c 60%, #141226);
+      box-shadow: 0 0 40px rgba(99, 96, 255, 0.65); animation: pulse 3s infinite ease-in-out;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .msg { max-width: 86%; padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.6; overflow-x: auto; }
+    .msg.user { background: var(--accent); align-self: flex-end; }
+    .msg.ai { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.08); align-self: flex-start; }
+    .msg pre { background: #0b0a14; padding: 10px; border-radius: 10px; margin: 8px 0; overflow-x: auto; direction: ltr; text-align: left; }
+    .msg code { font-family: monospace; font-size: 13px; color: #a5a2ff; }
+    .copy-code-btn {
+      display: inline-block; margin-top: 6px; background: rgba(255,255,255,0.1); border: none;
+      color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; cursor: pointer;
+    }
+    .input-box {
+      display: flex; align-items: center; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 26px; padding: 6px 12px; margin-top: 10px;
+    }
+    .input-box input { flex: 1; background: transparent; border: none; color: #fff; padding: 10px; outline: none; font-size: 14px; }
+    .send-btn { background: var(--accent); border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div id="screen-onboarding" class="screen active">
+    <div class="top-bar">
+      <div class="brand">✨ Official AI <span style="font-size:11px; color:#8b88ff;">PRO</span></div>
+      <button class="pill-btn" onclick="toggleLang()" id="lang-btn-1">English</button>
+    </div>
+    <div class="onboarding-content">
+      <h1 data-ar="ذكاء اصطناعي متطور يطوّر نفسه بنفسه" data-en="Next-Gen Self-Evolving AI">ذكاء اصطناعي متطور يطوّر نفسه بنفسه</h1>
+      <p data-ar="برمجة، شرح دروس، ترجمة، ووضع مطوّر ذكي لتحديث التطبيق." data-en="Coding, tutoring, translation, and built-in Self-Evolution mode.">برمجة، شرح دروس، ترجمة، ووضع مطوّر ذكي لتحديث التطبيق.</p>
+      <button class="primary-btn" onclick="goTo('screen-home')" data-ar="ابدأ الآن" data-en="Get Started">ابدأ الآن</button>
+    </div>
+  </div>
+
+  <div id="screen-home" class="screen">
+    <div class="top-bar">
+      <div class="brand">✨ Official AI</div>
+      <div style="display:flex; gap:6px;">
+        <button class="pill-btn" onclick="toggleMemory()" id="mem-btn">🧠 الذاكرة: مفعلة</button>
+        <button class="pill-btn" onclick="toggleLang()" id="lang-btn-2">EN</button>
+      </div>
+    </div>
+    <h2 class="hero-title" data-ar="كيف يمكنني مساعدتك اليوم؟" data-en="How may I help you today?">كيف يمكنني مساعدتك اليوم؟</h2>
+    <div class="grid">
+      <div class="card" onclick="openChat('💻 مساعد برمجة محترف', 'Pro Code Assistant', 'code')">
+        <div class="card-icon">💻</div>
+        <div><h3 data-ar="مساعد برمجة" data-en="Pro Coder">مساعد برمجة</h3><p data-ar="كتابة وتصحيح الأكواد" data-en="Write & debug code">كتابة وتصحيح الأكواد</p></div>
+      </div>
+      <div class="card" onclick="openChat('📚 شرح الدروس', 'Study Tutor', 'study')">
+        <div class="card-icon">📚</div>
+        <div><h3 data-ar="شرح الدروس" data-en="Study Tutor">شرح الدروس</h3><p data-ar="تبسيط المناهج والأسئلة" data-en="Explain lessons simply">تبسيط المناهج والأسئلة</p></div>
+      </div>
+      <div class="card" onclick="openChat('✍️ الكتابة والترجمة', 'Writer & Translator', 'write')">
+        <div class="card-icon">✍️</div>
+        <div><h3 data-ar="الكتابة والترجمة" data-en="Writing & Translation">الكتابة والترجمة</h3><p data-ar="صياغة وترجمة اللغات" data-en="Draft & translate">صياغة وترجمة اللغات</p></div>
+      </div>
+      <div class="card" onclick="openChat('💬 محادثة ذكية', 'Smart Chat', 'general')">
+        <div class="card-icon">💬</div>
+        <div><h3 data-ar="محادثة عامة" data-en="General Chat">محادثة عامة</h3><p data-ar="مساعد شامل لكل شيء" data-en="Ask anything">مساعد شامل لكل شيء</p></div>
+      </div>
+      <div class="card dev-card" onclick="openChat('🧬 وضع التطوير الذاتي', 'Self-Evolution Mode', 'self_dev')">
+        <div class="card-icon">🧬</div>
+        <div>
+          <h3 data-ar="طوّر التطبيق بنفسك (Self-Dev)" data-en="Self-Evolution Mode">طوّر التطبيق بنفسك (Self-Dev)</h3>
+          <p data-ar="اطلب أي ميزة جديدة وسيكتب لك الذكاء الاصطناعي الكود الجاهز لإضافتها" data-en="Ask for any new feature and get ready-to-paste code">اطلب أي ميزة جديدة وسيكتب لك الذكاء الاصطناعي الكود الجاهز لإضافتها</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-chat" class="screen">
+    <div class="top-bar">
+      <button class="pill-btn" onclick="goTo('screen-home')" data-ar="→ رجوع" data-en="← Back">→ رجوع</button>
+      <div id="chat-mode-title" style="font-weight:700; font-size:14px;">Official AI</div>
+      <button class="pill-btn" onclick="clearMemory()">🗑️</button>
+    </div>
+    <div id="chat-box" class="chat-area">
+      <div id="empty-state" class="empty-state">
+        <div class="orb"></div>
+        <p id="empty-hint" style="color: var(--text-dim); font-size:14px;">كيف يمكنني مساعدتك اليوم؟</p>
+      </div>
+    </div>
+    <div class="input-box">
+      <input type="text" id="user-input" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
